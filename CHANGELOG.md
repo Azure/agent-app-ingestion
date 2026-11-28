@@ -2,6 +2,16 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Ingestion starts when the shared `agent-lz` label carries other components' secrets.**
+  Key Vault references are now loaded as deferred placeholders and resolved with the
+  workload credential only when their key is read, then cached. Before this fix, the
+  App Configuration provider resolved every Key Vault reference in the label at startup,
+  so a reference ingestion cannot read (for example the native UI OAuth client secret)
+  failed the load with `Forbidden` and the replica restarted indefinitely. Failures now
+  surface at the point of use and name the setting, never its value.
+
 ## [v3.1.10] - 2026-11-27
 
 ### Fixed
