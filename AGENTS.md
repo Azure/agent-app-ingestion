@@ -33,8 +33,8 @@ The repository is one runtime component of
 configuration, contracts, and release pins must remain compatible with the
 umbrella repository and other consumers.
 
-The files under `.github/agents/` define **Copilot engineering roles used to
-develop and operate this repository**. They are not runtime ingestion agents.
+The files under `.github/skills/` and `.github/instructions/` guide **Copilot
+engineering work on this repository**. They are not runtime ingestion agents.
 The modules under `jobs/` and the APScheduler registrations in `main.py` are
 runtime workers executed by the ingestion service; never describe or modify
 them as Copilot agents.
