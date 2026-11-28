@@ -8,8 +8,8 @@ writes compatible documents to Azure AI Search. Runtime index and purge work
 is implemented under `jobs/` and scheduled from `main.py`.
 
 The operator API and dashboard observe and control that pipeline; they are not
-the pipeline's core. GitHub Copilot engineering agents under `.github/agents/`
-are repository-development roles and are unrelated to runtime jobs.
+the pipeline's core. GitHub Copilot engineering assets under `.github/`
+are repository-development tooling and are unrelated to runtime jobs.
 
 ## Boundaries
 
