@@ -10,7 +10,9 @@
   App Configuration provider resolved every Key Vault reference in the label at startup,
   so a reference ingestion cannot read (for example the native UI OAuth client secret)
   failed the load with `Forbidden` and the replica restarted indefinitely. Failures now
-  surface at the point of use and name the setting, never its value.
+  surface at the point of use and name the setting, never its value. The reviewed
+  `appconfig-established-constructor-fallback` exception record is re-bound to the changed
+  constructor fingerprint; its boundary, outcome and evidence tests are unchanged.
 
 ## [v3.1.10] - 2026-11-27
 
