@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+- **Shared engineering workflow.** Link contributors to the central process
+  and apply `spec-driven` when issue triage recommends the higher-risk path.
+
 ## [v3.1.10] - 2026-11-27
 
 ### Fixed
