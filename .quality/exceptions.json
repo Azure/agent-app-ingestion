@@ -240,7 +240,7 @@
       "id": "appconfig-established-constructor-fallback",
       "module_id": "tools.appconfig",
       "symbol": "AppConfigClient.__init__",
-      "handler_fingerprint": "481250b7e991506e419fc8aa253f40cc825d13c517ca2e844ddf39fbde3135c2",
+      "handler_fingerprint": "3fa38cddc7ad0d72d50f7729a14a04cc8375482a9f9a57eee3082a7554d59b15",
       "caught_types": ["Exception"],
       "boundary": "Existing endpoint constructor fallback to configured connection string or environment adapter",
       "reason": "H1 implementation chooses only existing configured sources: endpoint, then configured connection string, otherwise the existing environment adapter only with allow_environment_variables opt-in. Credential chain, Key Vault credentials, selector order and existing nonempty-string opt-in parsing are unchanged. Exhausted remote sources propagate; unavailable environment keys retain required-key failure semantics. Successful fallback has an explicit safe diagnostic. SDK merge evidence uses declared provider 2.5.0. This exact broad-handler proposal is not active approval.",
