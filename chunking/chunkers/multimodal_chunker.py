@@ -7,7 +7,7 @@ from openai import APIError
 from requests import RequestException
 from ..exceptions import UnsupportedFormatError
 from .doc_analysis_chunker import DocAnalysisChunker
-from tools import  BlobClient, DocumentIntelligenceClient, ContentUnderstandingClient
+from tools import  BlobClient, DocumentIntelligenceClient
 from typing import List, Dict
 from dependencies import get_config
 

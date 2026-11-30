@@ -1353,6 +1353,7 @@ class BlobStorageDocumentIndexer:
                 if getattr(func, "__name__", "") in {"upload_documents", "delete_documents"}:
                     require_confirmed_batch(kwargs["documents"], result)
                 return result
+        return None
 
     # ---------- Logging helpers ----------
     async def _ensure_container(self, name: str):
@@ -1896,6 +1897,7 @@ class BlobStorageDeletedItemsCleaner:
                 if getattr(func, "__name__", "") in {"upload_documents", "delete_documents"}:
                     require_confirmed_batch(kwargs["documents"], result)
                 return result
+        return None
 
     async def _ensure_container(self, name: str):
         try:

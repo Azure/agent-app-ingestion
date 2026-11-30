@@ -209,6 +209,7 @@ class SharePointPurger:
 					source_type=self.cfg.indexer_name,
 				)
 				return result
+		return None
 
 	async def _delete_docs_by_id(self, run_id: str, docs: List[Dict[str, Any]]) -> Tuple[int, int]:
 		from tools.aisearch import confirmed_result_keys
