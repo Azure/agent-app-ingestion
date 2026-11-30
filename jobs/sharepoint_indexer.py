@@ -666,6 +666,7 @@ class SharePointIndexer:
                 if getattr(func, "__name__", "") in {"upload_documents", "delete_documents", "merge_documents"}:
                     require_confirmed_batch(kw["documents"], result)
                 return result
+        return None
 
     async def _delete_parent_docs(self, parent_id: str):
         from tools.aisearch import delete_matching_documents
