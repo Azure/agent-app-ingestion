@@ -130,6 +130,10 @@ a dedicated chunker. Do not spread extension checks across callers or turn
   workflows receive the protected-policy integrity guard, not unrelated
   automations. Changing the guardrails requires explicit maintainer
   authorization, never a candidate's own approval metadata.
+- The `main` release guard also allows same-repository Dependabot
+  security-update PRs authored by `dependabot[bot]` from `dependabot/*`
+  branches. The normal version-update target remains `develop`, and all
+  required checks remain mandatory.
 - Do not disable required checks or leave permanent bypasses. Any expressly
   authorized administrative exception must be limited to the intended pull
   requests and removed immediately afterward.
