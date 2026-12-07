@@ -268,5 +268,9 @@ def test_constructor_fallback_keeps_source_contract_without_payloads(monkeypatch
         assert [(item.key_filter, item.label_filter) for item in secondary["selects"]] == [
             (item.key_filter, item.label_filter) for item in primary["selects"]
         ]
-        assert secondary["key_vault_options"].credential is primary["credential"]
+        # Key Vault references are deferred in both sources and resolved on read
+        # with the same workload credential (self.credential).
+        for options in (primary["key_vault_options"], secondary["key_vault_options"]):
+            assert options.credential is None
+            assert options.secret_resolver is appconfig._defer_secret
     assert "private-" not in caplog.text
