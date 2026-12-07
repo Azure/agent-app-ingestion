@@ -1,11 +1,17 @@
 # Changelog
 
-## [Unreleased]
+## [v3.1.11] - 2026-12-07
 
 ### Changed
 
-- **Shared engineering workflow.** Link contributors to the central process
+- **Shared issue-triage workflow.** Link contributors to the central process
   and apply `spec-driven` when issue triage recommends the higher-risk path.
+
+- **Runtime and development dependency maintenance.** Update Microsoft Graph
+  SDK to 1.65.0, aiohttp to 3.14.5, and HTTPX OpenTelemetry instrumentation to
+  `>=0.66b2,<0.67.0`. Refresh the frontend lockfile, including
+  `typescript-eslint` 8.74.0, and update the issue-triage setup action to v1.4.0
+  to keep runtime and contributor tooling current.
 
 ### Fixed
 
