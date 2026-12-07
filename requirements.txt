@@ -1,5 +1,5 @@
 # Web framework and async dependencies
-aiohttp==3.14.4
+aiohttp==3.14.5
 fastapi==0.115.12
 uvicorn==0.52.4
 webvtt-py==0.5.1
@@ -14,7 +14,7 @@ azure-mgmt-storage==25.1.0
 azure-mgmt-web==11.0.1
 azure-search-documents==11.5.2
 azure-storage-blob==12.24.1
-msgraph-sdk==1.61.0
+msgraph-sdk==1.65.0
 azure-ai-projects==1.0.0b10
 azure-cosmos==4.17.1
 
@@ -53,5 +53,5 @@ azure-monitor-opentelemetry-exporter
 # Keep OpenTelemetry instrumentation aligned with the azure-monitor-opentelemetry
 # distro, which requires >=0.64b0,<0.65.0. Pinning 0.65b0 forces opentelemetry-sdk
 # 1.44 and makes pip backtrack to an exporter that fails to import at runtime.
-opentelemetry-instrumentation-httpx>=0.64b0,<0.65.0
+opentelemetry-instrumentation-httpx>=0.66b2,<0.67.0
 opentelemetry-instrumentation-fastapi
