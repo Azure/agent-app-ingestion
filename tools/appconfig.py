@@ -59,10 +59,16 @@ def key_candidates(key: str) -> list[str]:
     return [key]
 
 
-def load(*, selects, **kwargs):
-    """Load App Configuration, reading the legacy app label first so newer labels win."""
+def load(*, selects, key_vault_options=None, **kwargs):
+    """Load App Configuration, reading the legacy app label first so newer labels win.
+
+    Key Vault references are loaded as deferred placeholders. The caller's Key
+    Vault credential is applied by ``AppConfigClient`` only when a key is read.
+    """
     legacy = SettingSelector(label_filter=LEGACY_APP_LABEL, key_filter='*')
-    return _provider_load(selects=[legacy, *selects], **kwargs)
+    if key_vault_options is not None:
+        key_vault_options = _deferred_key_vault_options()
+    return _provider_load(selects=[legacy, *selects], key_vault_options=key_vault_options, **kwargs)
 
 
 class AppConfigClient:
@@ -133,7 +139,7 @@ class AppConfigClient:
                 selects=[app_label_selector, base_label_selector, no_label_selector],
                 endpoint=endpoint,
                 credential=self.credential,
-                key_vault_options=_deferred_key_vault_options(),
+                key_vault_options=AzureAppConfigurationKeyVaultOptions(credential=self.credential),
             )
         except Exception as e:
             logging.error(
@@ -146,7 +152,7 @@ class AppConfigClient:
                 self.client = load(
                     selects=[app_label_selector, base_label_selector, no_label_selector],
                     connection_string=connection_string,
-                    key_vault_options=_deferred_key_vault_options(),
+                    key_vault_options=AzureAppConfigurationKeyVaultOptions(credential=self.credential),
                 )
                 logging.warning("App Configuration fallback used: configured connection string.")
             else:
