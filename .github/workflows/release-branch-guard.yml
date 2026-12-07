@@ -13,15 +13,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require a same-repository release branch
+      - name: Require an allowed same-repository branch
         shell: bash
         env:
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
           BASE_REPOSITORY: ${{ github.repository }}
+          PULL_REQUEST_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
           set -euo pipefail
-          if [[ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" || ! "$HEAD_REF" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Only same-repository branches named exactly release/X.Y.Z may target main. Target develop for other contributions."
+          if [[ "$HEAD_REPOSITORY" != "$BASE_REPOSITORY" ]]; then
+            echo "::error::Only same-repository branches may target main."
             exit 1
           fi
+          if [[ "$HEAD_REF" =~ ^release/[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          if [[ "$PULL_REQUEST_AUTHOR" == "dependabot[bot]" && "$HEAD_REF" == dependabot/* ]]; then
+            exit 0
+          fi
+          echo "::error::Only release/X.Y.Z branches or Dependabot security-update branches may target main. Target develop for other contributions."
+          exit 1

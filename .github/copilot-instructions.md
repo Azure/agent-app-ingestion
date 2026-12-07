@@ -23,6 +23,11 @@ Do not mix new feature work into release branches. A maintainer-authorized
 one-off branch or pull-request target exception applies only to that task and
 does not change repository policy.
 
+Dependabot security-update PRs are generated against the default branch even
+when version updates target `develop`. The release guard allows only
+same-repository PRs authored by `dependabot[bot]` with a `dependabot/*` head
+branch to target `main`. All required checks still apply.
+
 Use clear conventional commit subjects such as:
 
 - `feat: add document format support`
