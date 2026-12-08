@@ -24,7 +24,7 @@ safe-outputs:
     max: 1
     target: triggering
   add-labels:
-    allowed: ["triaged"]
+    allowed: ["triaged", "spec-driven"]
     max: 1
     target: triggering
 timeout-minutes: 10
@@ -69,8 +69,8 @@ The Agent Landing Zone repositories are:
 6. Suggested path. Suggest `spec-driven` when the work changes more than one
    repository, has unclear requirements, needs more than one pull request,
    or changes a contract, configuration key or deployment parameter.
-   Otherwise suggest `direct`. Do not apply the `needs-spec` label. The
-   maintainer decides.
+   Otherwise suggest `direct`. When `spec-driven` is suggested, add the
+   `spec-driven` label. A maintainer can remove it to choose the direct path.
 7. Call `add_comment` once with this format:
 
    ```markdown
@@ -89,7 +89,8 @@ The Agent Landing Zone repositories are:
    to Backlog.
    ```
 
-8. Call `add_labels` with `triaged`.
+8. Call `add_labels` with `triaged`. If the suggested path is `spec-driven`,
+   also add `spec-driven`.
 
 Do not edit the issue title or body. Do not add assignees or other labels.
 Do not close the issue. Keep the comment short and factual.

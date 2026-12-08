@@ -1,5 +1,30 @@
 # Changelog
 
+## [v3.1.11] - 2026-12-07
+
+### Changed
+
+- **Shared issue-triage workflow.** Link contributors to the central process
+  and apply `spec-driven` when issue triage recommends the higher-risk path.
+
+- **Runtime and development dependency maintenance.** Update Microsoft Graph
+  SDK to 1.65.0, aiohttp to 3.14.5, and HTTPX OpenTelemetry instrumentation to
+  `>=0.66b2,<0.67.0`. Refresh the frontend lockfile, including
+  `typescript-eslint` 8.74.0, and update the issue-triage setup action to v1.4.0
+  to keep runtime and contributor tooling current.
+
+### Fixed
+
+- **Ingestion starts when the shared `agent-lz` label carries other components' secrets.**
+  Key Vault references are now loaded as deferred placeholders and resolved with the
+  workload credential only when their key is read, then cached. Before this fix, the
+  App Configuration provider resolved every Key Vault reference in the label at startup,
+  so a reference ingestion cannot read (for example the native UI OAuth client secret)
+  failed the load with `Forbidden` and the replica restarted indefinitely. Failures now
+  surface at the point of use and name the setting, never its value. The deferral lives
+  in the module `load` wrapper, so the reviewed `appconfig-established-constructor-fallback`
+  exception boundary and its record are unchanged.
+
 ## [v3.1.10] - 2026-11-27
 
 ### Fixed

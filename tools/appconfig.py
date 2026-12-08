@@ -12,11 +12,36 @@ from azure.appconfiguration.provider import (
 )
 
 from tenacity import retry, wait_random_exponential, stop_after_attempt, retry_if_exception_type
+from azure.keyvault.secrets import KeyVaultSecretIdentifier, SecretClient
 
 LEGACY_APP_LABEL = 'gpt-rag-ingestion'
 APP_LABEL = 'agent-app-ingestion'
 AGENTLZ_LABEL = 'agent-lz'
 AGENTLZ_KEY_PREFIX = 'AGENTLZ_'
+
+
+class _DeferredSecret(str):
+    """Placeholder for a Key Vault reference, resolved only when its key is read.
+
+    The shared ``agent-lz`` label also carries other components' Key Vault
+    references. Resolving them eagerly at load would require read access to
+    secrets this service never uses and blocks startup when it is denied.
+    """
+
+    source_id: str
+
+    def __new__(cls, source_id: str) -> "_DeferredSecret":
+        instance = super().__new__(cls, source_id)
+        instance.source_id = source_id
+        return instance
+
+
+def _defer_secret(source_id: str) -> _DeferredSecret:
+    return _DeferredSecret(source_id)
+
+
+def _deferred_key_vault_options() -> AzureAppConfigurationKeyVaultOptions:
+    return AzureAppConfigurationKeyVaultOptions(secret_resolver=_defer_secret)
 
 
 def build_label_selectors():
@@ -34,10 +59,16 @@ def key_candidates(key: str) -> list[str]:
     return [key]
 
 
-def load(*, selects, **kwargs):
-    """Load App Configuration, reading the legacy app label first so newer labels win."""
+def load(*, selects, key_vault_options=None, **kwargs):
+    """Load App Configuration, reading the legacy app label first so newer labels win.
+
+    Key Vault references are loaded as deferred placeholders. The caller's Key
+    Vault credential is applied by ``AppConfigClient`` only when a key is read.
+    """
     legacy = SettingSelector(label_filter=LEGACY_APP_LABEL, key_filter='*')
-    return _provider_load(selects=[legacy, *selects], **kwargs)
+    if key_vault_options is not None:
+        key_vault_options = _deferred_key_vault_options()
+    return _provider_load(selects=[legacy, *selects], key_vault_options=key_vault_options, **kwargs)
 
 
 class AppConfigClient:
@@ -206,7 +237,37 @@ class AppConfigClient:
         before_sleep=retry_before_sleep,
     )
     def get_config_with_retry(self, name):
-        return self.client[name]
+        value = self.client[name]
+        if isinstance(value, _DeferredSecret):
+            return self._resolve_secret(name, value)
+        return value
+
+    def _resolve_secret(self, name: str, reference: _DeferredSecret) -> str:
+        cache = self.__dict__.setdefault("_secret_cache", {})
+        if reference.source_id in cache:
+            return cache[reference.source_id]
+        identifier = KeyVaultSecretIdentifier(reference.source_id)
+        clients = self.__dict__.setdefault("_secret_clients", {})
+        client = clients.get(identifier.vault_url)
+        if client is None:
+            if self.credential is None:
+                raise RuntimeError(
+                    f"App Configuration key {name} is a Key Vault reference but no workload credential is available."
+                )
+            client = clients[identifier.vault_url] = SecretClient(
+                vault_url=identifier.vault_url, credential=self.credential
+            )
+        try:
+            value = client.get_secret(identifier.name, version=identifier.version).value
+        except AzureError as error:
+            # Name the setting, never the secret value or full reference.
+            logging.warning(
+                "Key Vault reference for App Configuration key %s could not be resolved (%s).",
+                name, type(error).__name__,
+            )
+            raise
+        cache[reference.source_id] = value
+        return value
 
     # Helper functions for reading environment variables
     def read_env_variable(self, var_name, default=None):
