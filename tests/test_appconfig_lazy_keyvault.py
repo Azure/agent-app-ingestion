@@ -87,9 +87,56 @@ def test_only_the_read_reference_is_resolved_and_cached(monkeypatch):
     assert FakeSecretClient.calls == [("https://kv-fixture.vault.azure.net", "AUDIT-HMAC-KEY")]
 
 
-def test_denied_reference_fails_only_when_read_and_names_the_key(monkeypatch, caplog):
-    config = reader(monkeypatch, {"OAUTH_AZURE_AD_CLIENT_SECRET": appconfig._defer_secret(FOREIGN)})
-    with caplog.at_level(logging.WARNING), pytest.raises(HttpResponseError):
-        config.get("OAUTH_AZURE_AD_CLIENT_SECRET")
-    assert "OAUTH_AZURE_AD_CLIENT_SECRET" in caplog.text
-    assert "value-of" not in caplog.text
+def test_denied_reference_retries_and_propagates_without_sensitive_logs(monkeypatch, caplog):
+    key = "SYNTHETIC_PRIVATE_CONFIG_KEY"
+    secret_value = "synthetic-private-secret-value"
+    private_detail = "synthetic-private-error-detail"
+    failure = HttpResponseError(message=f"{private_detail}: {key} {FOREIGN} {secret_value}")
+    config = reader(monkeypatch, {key: appconfig._defer_secret(FOREIGN)})
+    calls = []
+
+    def denied(self, name, version=None):
+        calls.append(name)
+        raise failure
+
+    monkeypatch.setattr(FakeSecretClient, "get_secret", denied)
+    with caplog.at_level(logging.DEBUG), pytest.raises(HttpResponseError) as raised:
+        config.get(key, default="fallback", allow_none=True)
+
+    assert raised.value is failure
+    assert len(calls) == 5
+    assert config._secret_cache == {}
+    resolution_warnings = [record for record in caplog.records if "Key Vault reference" in record.message]
+    assert len(resolution_warnings) == 5
+    assert all(record.message == (
+        "Key Vault reference for App Configuration could not be resolved (HttpResponseError)."
+    ) for record in resolution_warnings)
+    assert sum("retrying" in record.message for record in caplog.records) == 4
+    for sensitive in (key, secret_value, private_detail, FOREIGN, "UI-OAUTH-CLIENT-SECRET"):
+        assert sensitive not in caplog.text
+        assert all(sensitive not in repr(record.args) for record in caplog.records)
+    assert all(record.exc_info is None and record.stack_info is None for record in caplog.records)
+
+
+def test_transient_reference_failure_recovers_and_caches_without_sensitive_logs(monkeypatch, caplog):
+    key = "SYNTHETIC_PRIVATE_CONFIG_KEY"
+    secret_value = "synthetic-private-secret-value"
+    config = reader(monkeypatch, {key: appconfig._defer_secret(OWN)})
+    calls = []
+
+    def transient(self, name, version=None):
+        calls.append(name)
+        if len(calls) == 1:
+            raise HttpResponseError(message=f"{key} {OWN} {secret_value}")
+        return types.SimpleNamespace(value=secret_value)
+
+    monkeypatch.setattr(FakeSecretClient, "get_secret", transient)
+    with caplog.at_level(logging.DEBUG):
+        assert config.get(key) == secret_value
+        assert config.get(key) == secret_value
+
+    assert len(calls) == 2
+    assert "could not be resolved (HttpResponseError)" in caplog.text
+    assert "retrying" in caplog.text
+    for sensitive in (key, secret_value, OWN, "AUDIT-HMAC-KEY"):
+        assert sensitive not in caplog.text

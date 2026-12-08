@@ -21,9 +21,14 @@
   App Configuration provider resolved every Key Vault reference in the label at startup,
   so a reference ingestion cannot read (for example the native UI OAuth client secret)
   failed the load with `Forbidden` and the replica restarted indefinitely. Failures now
-  surface at the point of use and name the setting, never its value. The deferral lives
+  surface at the point of use. The deferral lives
   in the module `load` wrapper, so the reviewed `appconfig-established-constructor-fallback`
   exception boundary and its record are unchanged.
+
+- **Sensitive configuration identifiers omitted from resolution warnings.**
+  Key Vault reference failures log only a generic diagnostic and the exception
+  class, never the configuration key, reference, value, or exception details.
+  Retries, failure propagation, lazy resolution, and caching are unchanged.
 
 ## [v3.1.10] - 2026-11-27
 
