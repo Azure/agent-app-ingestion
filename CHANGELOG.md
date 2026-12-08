@@ -1,5 +1,14 @@
 # Changelog
 
+## [v3.1.12] - 2026-12-08
+
+### Fixed
+
+- **Sensitive configuration identifiers omitted from resolution warnings.**
+  Key Vault reference failures log only a generic diagnostic and the exception
+  class, never the configuration key, reference, value, or exception details.
+  Retries, failure propagation, lazy resolution, and caching are unchanged.
+
 ## [v3.1.11] - 2026-12-07
 
 ### Changed

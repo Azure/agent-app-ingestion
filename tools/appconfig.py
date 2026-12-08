@@ -260,10 +260,9 @@ class AppConfigClient:
         try:
             value = client.get_secret(identifier.name, version=identifier.version).value
         except AzureError as error:
-            # Name the setting, never the secret value or full reference.
             logging.warning(
-                "Key Vault reference for App Configuration key %s could not be resolved (%s).",
-                name, type(error).__name__,
+                "Key Vault reference for App Configuration could not be resolved (%s).",
+                type(error).__name__,
             )
             raise
         cache[reference.source_id] = value
