@@ -1,11 +1,26 @@
 # Changelog
 
-## [Unreleased]
+## [v3.1.12] - 2026-12-08
+
+### Fixed
+
+- **Sensitive configuration identifiers omitted from resolution warnings.**
+  Key Vault reference failures log only a generic diagnostic and the exception
+  class, never the configuration key, reference, value, or exception details.
+  Retries, failure propagation, lazy resolution, and caching are unchanged.
+
+## [v3.1.11] - 2026-12-07
 
 ### Changed
 
-- **Shared engineering workflow.** Link contributors to the central process
+- **Shared issue-triage workflow.** Link contributors to the central process
   and apply `spec-driven` when issue triage recommends the higher-risk path.
+
+- **Runtime and development dependency maintenance.** Update Microsoft Graph
+  SDK to 1.65.0, aiohttp to 3.14.5, and HTTPX OpenTelemetry instrumentation to
+  `>=0.66b2,<0.67.0`. Refresh the frontend lockfile, including
+  `typescript-eslint` 8.74.0, and update the issue-triage setup action to v1.4.0
+  to keep runtime and contributor tooling current.
 
 ### Fixed
 
@@ -15,14 +30,9 @@
   App Configuration provider resolved every Key Vault reference in the label at startup,
   so a reference ingestion cannot read (for example the native UI OAuth client secret)
   failed the load with `Forbidden` and the replica restarted indefinitely. Failures now
-  surface at the point of use. The deferral lives
+  surface at the point of use and name the setting, never its value. The deferral lives
   in the module `load` wrapper, so the reviewed `appconfig-established-constructor-fallback`
   exception boundary and its record are unchanged.
-
-- **Sensitive configuration identifiers omitted from resolution warnings.**
-  Key Vault reference failures log only a generic diagnostic and the exception
-  class, never the configuration key, reference, value, or exception details.
-  Retries, failure propagation, lazy resolution, and caching are unchanged.
 
 ## [v3.1.10] - 2026-11-27
 
