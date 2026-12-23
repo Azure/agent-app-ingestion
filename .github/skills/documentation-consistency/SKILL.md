@@ -21,6 +21,14 @@ description: Keeps ingestion repository and published Agent Landing Zone documen
 6. Ensure examples match current defaults, App Configuration labels,
    supported deployment modes, and released component behavior.
 
+When a documentation PR in `Azure/AI-Landing-Zones` describes behavior that
+is not yet in a **Latest** release, add one line per required release to its
+description, usually the Agent Landing Zone release that pins this component:
+`Release: Azure/agent-landing-zone@vX.Y.Z`. The site's **Release gate** check
+blocks the merge until each named repository's Latest release is that version
+or later. Omit the line for improvements to documentation of behavior already
+in Latest.
+
 Publish application guides at
 https://azure.github.io/AI-Landing-Zones/agent-landing-zone/ rather than
 duplicating them locally. Report the central source commit or pull request and
