@@ -4,9 +4,9 @@
 
 ### Fixed
 
-- **Security dependency updates.** Update pypdf, Vite, and postcss-selector-parser
-  to patched versions to reduce exposure to PDF parsing and frontend tooling
-  vulnerabilities.
+- **Security dependency updates.** Update pypdf, postcss-selector-parser, and
+  jsdom to patched dependency versions to reduce exposure to PDF parsing and
+  frontend tooling vulnerabilities.
 
 ### Changed
 
