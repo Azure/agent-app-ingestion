@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [v3.1.13] - 2026-12-25
+
 ### Fixed
 
 - **Security dependency updates.** Update pypdf, postcss-selector-parser, and
