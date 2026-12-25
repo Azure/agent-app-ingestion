@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Security dependency updates.** Update pypdf, Vite, and postcss-selector-parser
+  to patched versions to reduce exposure to PDF parsing and frontend tooling
+  vulnerabilities.
+
 ### Changed
 
 - **Copilot issue references.** Include verified issue references in agent-created
