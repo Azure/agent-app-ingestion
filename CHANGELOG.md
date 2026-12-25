@@ -1,5 +1,19 @@
 # Changelog
 
+## [v3.1.13] - 2026-12-25
+
+### Fixed
+
+- **Security dependency updates.** Update pypdf, postcss-selector-parser, and
+  jsdom to patched dependency versions to reduce exposure to PDF parsing and
+  frontend tooling vulnerabilities.
+
+### Changed
+
+- **Copilot issue references.** Include verified issue references in agent-created
+  pull request descriptions when issues are associated with the work, without
+  requiring issues or adding blocking checks for contributors.
+
 ## [v3.1.12] - 2026-12-08
 
 ### Fixed
