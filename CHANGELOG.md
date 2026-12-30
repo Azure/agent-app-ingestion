@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- **Minimatch security update.** Update the vulnerable frontend tooling
+  dependency to 11.0.31 and its compatible lockfile dependencies, mitigating
+  the superlinear glob-compilation CPU denial-of-service advisory.
+
 ## [v3.1.13] - 2026-12-25
 
 ### Fixed
